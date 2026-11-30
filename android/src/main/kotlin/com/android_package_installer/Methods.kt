@@ -31,8 +31,8 @@ internal class MethodCallHandler(private val installer: Installer) : MethodChann
         when (call.method) {
             "installApk" -> {
                 try {
-                    val apkFilePaths = call.arguments.toString().split(",").map { it.trim() }.toTypedArray()
-                    installer.installPackage(apkFilePaths)
+                    val apkFilePaths = call.argument<String>("apkFilePath")!!.split(",").map { it.trim() }.toTypedArray()
+                    installer.installPackage(apkFilePaths, call.argument<Number>("gentleUpdateTimeoutMillis")?.toLong())
                 } catch (e: Exception) {
                     Log.e("E0", e.toString())
                     resultSuccess(installStatusUnknown)
