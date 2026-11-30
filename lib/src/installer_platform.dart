@@ -16,7 +16,7 @@ abstract class AndroidPackageInstallerPlatform extends PlatformInterface {
     _instance = instance;
   }
 
-  Future<int?> installApk(String path) {
+  Future<int?> installApk(String path, {Duration? gentleUpdateTimeout}) {
     throw UnimplementedError('installApk() has not been implemented.');
   }
 }
