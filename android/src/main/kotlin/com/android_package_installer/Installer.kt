@@ -1,9 +1,11 @@
 package com.android_package_installer
 
+import android.annotation.TargetApi
 import android.app.Activity
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
@@ -22,7 +24,7 @@ internal class Installer(private val context: Context, private var activity: Act
         this.activity = activity
     }
 
-    fun installPackage(apkPaths: Array<String>) {
+    fun installPackage(apkPaths: Array<String>, gentleUpdateTimeoutMillis: Long?) {
         try {
             session = createSession()
             for (apkPath in apkPaths) {
@@ -38,7 +40,11 @@ internal class Installer(private val context: Context, private var activity: Act
                     PendingIntent.FLAG_MUTABLE
                 )
                 val statusReceiver = pendingIntent.intentSender
-                session.commit(statusReceiver)
+                if (gentleUpdateTimeoutMillis != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    commitWhenGentle(apkPaths, statusReceiver, gentleUpdateTimeoutMillis)
+                } else {
+                    session.commit(statusReceiver)
+                }
                 session.close()
                 Log.d("S1", "Session committed successfully.")
             } catch (e: Exception) {
@@ -52,6 +58,21 @@ internal class Installer(private val context: Context, private var activity: Act
             session.abandon()
             throw e
         }
+    }
+
+    @TargetApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private fun commitWhenGentle(apkPaths: Array<String>, statusReceiver: IntentSender, timeoutMillis: Long) {
+        val packageName = apkPaths.firstNotNullOf { packageManager.getPackageArchiveInfo(it, 0)?.packageName }
+        val callback = Intent(context, GentleUpdateReceiver::class.java)
+            .putExtra(PackageInstaller.EXTRA_SESSION_ID, sessionId)
+            .putExtra(Intent.EXTRA_INTENT, statusReceiver)
+        val pendingIntent = PendingIntent.getBroadcast(context, sessionId, callback, PendingIntent.FLAG_MUTABLE)
+        packageInstaller.waitForInstallConstraints(
+            listOf(packageName),
+            PackageInstaller.InstallConstraints.GENTLE_UPDATE,
+            pendingIntent.intentSender,
+            timeoutMillis
+        )
     }
 
     private fun createSession(): PackageInstaller.Session {

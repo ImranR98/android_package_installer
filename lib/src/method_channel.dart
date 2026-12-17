@@ -7,8 +7,11 @@ class MethodChannelAndroidPackageInstaller
   final methodChannel = const MethodChannel('android_package_installer');
 
   @override
-  Future<int?> installApk(String path) async {
-    final result = await methodChannel.invokeMethod<int>('installApk', path);
+  Future<int?> installApk(String path, {Duration? gentleUpdateTimeout}) async {
+    final result = await methodChannel.invokeMethod<int>('installApk', {
+      'apkFilePath': path,
+      'gentleUpdateTimeoutMillis': gentleUpdateTimeout?.inMilliseconds,
+    });
     return result;
   }
 }
