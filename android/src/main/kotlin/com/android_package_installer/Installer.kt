@@ -110,7 +110,9 @@ internal class Installer(private val context: Context, private var activity: Act
         }
     }
 
+    @TargetApi(Build.VERSION_CODES.R)
     private fun abortStaleSessions() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         try {
             val now = System.currentTimeMillis()
             for (info in packageInstaller.mySessions) {
