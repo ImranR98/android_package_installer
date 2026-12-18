@@ -8,6 +8,7 @@ internal class MethodCallHandler(private val installer: Installer) : MethodChann
     companion object {
         lateinit var callResult: MethodChannel.Result
         fun resultSuccess(data: Any) {
+            if (!::callResult.isInitialized) return
             try {
                 callResult.success(data)
             } catch (_: IllegalStateException) {

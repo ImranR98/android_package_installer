@@ -25,6 +25,13 @@ class GentleUpdateReceiver : BroadcastReceiver() {
             }
         } catch (e: Exception) {
             Log.e("E4", "Gentle update of session $sessionId failed: ${e.message}")
+            if (sessionId != -1) {
+                try {
+                    context.packageManager.packageInstaller.abandonSession(sessionId)
+                } catch (abandonError: Exception) {
+                    Log.e("E4", "Failed to abandon session $sessionId: ${abandonError.message}")
+                }
+            }
         }
     }
 }

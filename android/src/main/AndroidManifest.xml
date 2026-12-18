@@ -2,5 +2,6 @@
   package="com.android_package_installer">
   <application>
     <receiver android:name=".GentleUpdateReceiver" android:exported="false" />
+    <receiver android:name=".InstallStatusReceiver" android:exported="false" />
   </application>
 </manifest>
